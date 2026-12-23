@@ -159,6 +159,20 @@ describe('pullAt', () => {
     expect(array.a.b).toEqual({});
   });
 
+  it('should not delete properties from a built-in prototype', () => {
+    const key = 'pullAtBuiltInPrototypeProbe';
+
+    (String.prototype as any)[key] = 1;
+
+    try {
+      pullAt(['x'], [`0.constructor.prototype.${key}`] as any);
+
+      expect((String.prototype as any)[key]).toBe(1);
+    } finally {
+      delete (String.prototype as any)[key];
+    }
+  });
+
   // NOTE: TypeScript doesn't support matching conditional types
   // it('should match the type of lodash', () => {
   //   expectTypeOf(pullAt).toEqualTypeOf<typeof pullAtLodash>();
